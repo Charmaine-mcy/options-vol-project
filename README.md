@@ -136,7 +136,7 @@ Short-end readings deserve suspicion in general: 1-2 day expiries are the noisie
 
 ![earnings](outputs/earnings_NFLX.png)
 
-NFLX reports 19 Jan 2027 (60 days away) — the event is being priced *cross-sectionally* right now: the first post-earnings expiry (19 Mar) carries 40% ATM IV while later expiries decay back toward baseline as the one-day jump is diluted over more calendar time.
+NFLX reports 19 Jan 2027 (57 days away) — the event is being priced *cross-sectionally* right now: the first post-earnings expiry (19 Mar) carries 40% ATM IV while later expiries decay back toward baseline as the one-day jump is diluted over more calendar time.
 
 Backing out the event variance gives a **market-implied earnings-day move of 18.1%** of spot (method: pre/post expiry variance difference). After the print, the front expiry's IV should collapse onto the baseline — the "vol crush" — which the pipeline captures automatically in its post-event grace window.
 <!-- AUTO:EARNINGS:END -->
