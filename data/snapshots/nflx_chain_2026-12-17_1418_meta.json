@@ -1,0 +1,10 @@
+{
+  "ticker": "NFLX",
+  "spot": 60.46839904785156,
+  "spot_time": "2026-12-17T14:17:00-05:00",
+  "pull_time": "2026-12-17T14:18:03.567787-05:00",
+  "stale_quotes": false,
+  "risk_free_rate": 0.04189022258956073,
+  "dividend_yield": 0.0,
+  "n_contracts": 3149
+}
