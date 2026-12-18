@@ -80,18 +80,18 @@ Round-trip tests (price at a known sigma, invert, compare) recover vol to
   reproducible; the filter runs after loading and reports what it dropped.
 
 <!-- AUTO:RESULTS_TABLE:START -->
-## Results (latest snapshot: 2026-12-18 14:11 ET, SPY spot 726.15)
+## Results (latest snapshot: 2026-12-18 15:44 ET, SPY spot 726.69)
 
 | Stage | Count |
 |---|---|
 | Contracts pulled (12 expiries) | 3,929 |
-| Survive liquidity filter | 2,909 (74%) |
-| IV solved via Newton | 1,837 (63%) |
-| IV solved via Brent fallback | 791 (27%) |
-| Failed (no root / outside bounds) | 281 (9.7%) |
+| Survive liquidity filter | 2,884 (73%) |
+| IV solved via Newton | 1,753 (61%) |
+| IV solved via Brent fallback | 770 (27%) |
+| Failed (no root / outside bounds) | 361 (12.5%) |
 
 Newton dominates, as expected when quotes are healthy and vega is meaningful across the chain; Brent mops up the deep wings and the shortest expiries.
-The 281 failures cluster in the shortest expiries and deep-ITM strikes; 157 of them are quotes sitting below intrinsic value — prices that genuinely admit no implied vol, which the solver refuses rather than forcing a number.
+The 361 failures cluster in the shortest expiries and deep-ITM strikes; 251 of them are quotes sitting below intrinsic value — prices that genuinely admit no implied vol, which the solver refuses rather than forcing a number.
 <!-- AUTO:RESULTS_TABLE:END -->
 
 <!-- AUTO:SMILE:START -->
@@ -99,13 +99,13 @@ The 281 failures cluster in the shortest expiries and deep-ITM strikes; 157 of t
 
 ![smile](outputs/smile_otm_SPY.png)
 
-Under Black-Scholes assumptions the IV-vs-strike line would be flat. Instead SPY shows the classic **equity skew**: the 15 Jan 2027 expiry prices 15% at the money vs 25% for puts 10% below spot (+9.9 vol pts). Three standard explanations, all pushing the same direction:
+Under Black-Scholes assumptions the IV-vs-strike line would be flat. Instead SPY shows the classic **equity skew**: the 15 Jan 2027 expiry prices 15% at the money vs 25% for puts 10% below spot (+10.3 vol pts). Three standard explanations, all pushing the same direction:
 
 - **Crash risk is priced.** Since October 1987, index option markets have never priced equity returns as lognormal — the true return distribution has a fat left tail, and OTM puts are priced accordingly.
 - **The leverage effect.** When equity prices fall, leverage (D/E) mechanically rises and realized volatility goes up — so low-strike states genuinely are higher-vol states.
 - **Demand for downside protection.** Institutions systematically buy index puts as insurance; dealers who sell them charge for the inventory risk.
 
-The far call wing is currently flat-to-soft (14% at 10% above spot) — no meaningful lottery-ticket bid for upside calls in this snapshot.
+The far call wing is currently flat-to-soft (13% at 10% above spot) — no meaningful lottery-ticket bid for upside calls in this snapshot.
 <!-- AUTO:SMILE:END -->
 
 <!-- AUTO:CALLS_PUTS:START -->
@@ -113,7 +113,7 @@ The far call wing is currently flat-to-soft (14% at 10% above spot) — no meani
 
 ![full smile](outputs/smile_SPY.png)
 
-In theory (European options, put-call parity) call IV and put IV must be identical at the same strike, and where both are **OTM** the data agrees: at the money on the 15 Jan 2027 expiry, calls solve to 15.7% and puts to 14.3% — a 1.4-vol-point gap, parity doing its job. Where options are **ITM**, the two series diverge sharply:
+In theory (European options, put-call parity) call IV and put IV must be identical at the same strike, and where both are **OTM** the data agrees: at the money on the 15 Jan 2027 expiry, calls solve to 15.2% and puts to 13.8% — a 1.3-vol-point gap, parity doing its job. Where options are **ITM**, the two series diverge sharply:
 
 - An ITM option's price is nearly all intrinsic value; the vol information lives in a few cents of time value, and quote noise and wide ITM spreads can swing ITM implied vols enormously. (OTM prices are *pure* time value — much more informative per cent of noise.)
 - SPY options are **American**-exercise while our model is European. The early-exercise premium is small but nonzero (larger for ITM puts, and around ex-dividend dates for calls), biasing ITM IVs up slightly.
@@ -126,7 +126,7 @@ This is why desks build vol surfaces from OTM puts below spot and OTM calls abov
 
 ![term structure](outputs/term_structure_SPY.png)
 
-ATM IV currently averages 13.5% for expiries within a week vs 15.4% around one month: an **upward-sloping (contango)** curve, the normal calm-market shape — near-term realized vol is expected to stay low, while longer horizons carry a risk premium for the things that haven't happened yet.
+ATM IV currently averages 16.0% for expiries within a week vs 15.0% around one month: a **downward-sloping (backwardation)** curve — the market is pricing *more* volatility near-term than long-term. That is the stressed shape: either a known near-dated event (macro print, earnings cluster) or a recent vol spike that the market expects to mean-revert. Worth checking the calendar before reading it as generalized fear.
 
 Short-end readings deserve suspicion in general: 1-2 day expiries are the noisiest numbers on the chart (tiny vega), and T is measured in **calendar** days, so an expiry spanning a weekend contains dead non-trading time that mechanically depresses its annualized IV. A trading-day clock would smooth this.
 <!-- AUTO:TERM_STRUCTURE:END -->
@@ -136,7 +136,7 @@ Short-end readings deserve suspicion in general: 1-2 day expiries are the noisie
 
 ![earnings](outputs/earnings_NFLX.png)
 
-NFLX reports 21 Jan 2027 (34 days away) — the event is being priced *cross-sectionally* right now: the first post-earnings expiry (22 Jan) carries 49% ATM IV while later expiries decay back toward baseline as the one-day jump is diluted over more calendar time.
+NFLX reports 21 Jan 2027 (34 days away) — the event is being priced *cross-sectionally* right now: the first post-earnings expiry (22 Jan) carries 50% ATM IV while later expiries decay back toward baseline as the one-day jump is diluted over more calendar time.
 
 Backing out the event variance gives a **market-implied earnings-day move of 12.0%** of spot (method: pre/post expiry variance difference). After the print, the front expiry's IV should collapse onto the baseline — the "vol crush" — which the pipeline captures automatically in its post-event grace window.
 <!-- AUTO:EARNINGS:END -->
@@ -242,9 +242,9 @@ macro prints.
 <!-- AUTO:DATA_QUALITY:START -->
 ## Data-quality caveats (observed, not hypothetical)
 
-- **This snapshot uses live bid/ask midpoints** (market-hours pull): 732 zero-bid contracts dropped and 288 more for spreads wider than 20% of mid.
+- **This snapshot uses live bid/ask midpoints** (market-hours pull): 690 zero-bid contracts dropped and 355 more for spreads wider than 20% of mid.
 - **yfinance's own `impliedVolatility` column** has been observed returning garbage (~1e-5) on overnight pulls — one reason this project solves for IV itself rather than trusting vendor fields.
-- **9.7% of IV solves failed** (281 contracts, mostly the shortest expiries and deep-ITM strikes); 157 were prices below intrinsic value — quotes that genuinely admit no implied vol.
+- **12.5% of IV solves failed** (361 contracts, mostly the shortest expiries and deep-ITM strikes); 251 were prices below intrinsic value — quotes that genuinely admit no implied vol.
 - **American vs European**: SPY/NFLX options are American; all IVs here carry a small upward bias from the unmodeled early-exercise premium.
 - **Discrete dividends** are approximated by a continuous yield (SPY q ~ 1.30% trailing); fine at this horizon, cruder for long-dated options.
 <!-- AUTO:DATA_QUALITY:END -->
