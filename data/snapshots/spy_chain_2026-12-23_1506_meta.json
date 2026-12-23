@@ -1,0 +1,10 @@
+{
+  "ticker": "SPY",
+  "spot": 732.8690185546875,
+  "spot_time": "2026-12-23T15:06:00-05:00",
+  "pull_time": "2026-12-23T15:06:42.754080-05:00",
+  "stale_quotes": false,
+  "risk_free_rate": 0.042436690562876814,
+  "dividend_yield": 0.013535843034494108,
+  "n_contracts": 4164
+}
