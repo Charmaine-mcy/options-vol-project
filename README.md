@@ -80,18 +80,18 @@ Round-trip tests (price at a known sigma, invert, compare) recover vol to
   reproducible; the filter runs after loading and reports what it dropped.
 
 <!-- AUTO:RESULTS_TABLE:START -->
-## Results (latest snapshot: 2026-12-25 14:25 ET, SPY spot 739.30)
+## Results (latest snapshot: 2026-12-25 15:02 ET, SPY spot 739.30)
 
 | Stage | Count |
 |---|---|
 | Contracts pulled (12 expiries) | 4,273 |
-| Survive liquidity filter | 3,216 (75%) |
-| IV solved via Newton | 2,146 (67%) |
+| Survive liquidity filter | 3,228 (76%) |
+| IV solved via Newton | 2,156 (67%) |
 | IV solved via Brent fallback | 972 (30%) |
-| Failed (no root / outside bounds) | 98 (3.0%) |
+| Failed (no root / outside bounds) | 100 (3.1%) |
 
 Newton dominates, as expected when quotes are healthy and vega is meaningful across the chain; Brent mops up the deep wings and the shortest expiries.
-The 98 failures cluster in the shortest expiries and deep-ITM strikes; 59 of them are quotes sitting below intrinsic value — prices that genuinely admit no implied vol, which the solver refuses rather than forcing a number.
+The 100 failures cluster in the shortest expiries and deep-ITM strikes; 60 of them are quotes sitting below intrinsic value — prices that genuinely admit no implied vol, which the solver refuses rather than forcing a number.
 <!-- AUTO:RESULTS_TABLE:END -->
 
 <!-- AUTO:SMILE:START -->
@@ -240,9 +240,9 @@ macro prints.
 <!-- AUTO:DATA_QUALITY:START -->
 ## Data-quality caveats (observed, not hypothetical)
 
-- **This snapshot uses live bid/ask midpoints** (market-hours pull): 621 zero-bid contracts dropped and 436 more for spreads wider than 20% of mid.
+- **This snapshot uses live bid/ask midpoints** (market-hours pull): 609 zero-bid contracts dropped and 436 more for spreads wider than 20% of mid.
 - **yfinance's own `impliedVolatility` column** has been observed returning garbage (~1e-5) on overnight pulls — one reason this project solves for IV itself rather than trusting vendor fields.
-- **3.0% of IV solves failed** (98 contracts, mostly the shortest expiries and deep-ITM strikes); 59 were prices below intrinsic value — quotes that genuinely admit no implied vol.
+- **3.1% of IV solves failed** (100 contracts, mostly the shortest expiries and deep-ITM strikes); 60 were prices below intrinsic value — quotes that genuinely admit no implied vol.
 - **American vs European**: SPY/NFLX options are American; all IVs here carry a small upward bias from the unmodeled early-exercise premium.
 - **Discrete dividends** are approximated by a continuous yield (SPY q ~ 1.34% trailing); fine at this horizon, cruder for long-dated options.
 <!-- AUTO:DATA_QUALITY:END -->
